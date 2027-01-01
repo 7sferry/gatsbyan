@@ -13,6 +13,7 @@ The Gatsby template I use in production for my personal blog at https://ferry.ve
 - Comments with [utterances](https://utteranc.es) (GitHub issues)
 - Sidebar with featured posts, most viewed posts and top searched posts from Google Analytics
 - Value averaging calculator at `/features/value-averaging-calculator`
+- Base64 encoder and decoder for text and files at `/features/base64-encoder-decoder`, running entirely in the browser
 - SEO through the Gatsby Head API, sitemap and structured metadata
 - PWA with offline support and a web manifest
 - Unused CSS removed at build time with PurgeCSS

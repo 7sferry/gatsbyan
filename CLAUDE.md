@@ -72,7 +72,7 @@ Contentful CMS → gatsby-source-contentful → GraphQL → Templates/Pages → 
 - `/search` and `/archive` as deferred (DSG) pages
 - Redirects for renamed posts. Vercel-level redirects live in `vercel.json`.
 
-File-based pages in `src/pages/`: `404.tsx` and `features/value-averaging-calculator.tsx`.
+File-based pages in `src/pages/`: `404.tsx`, `features/value-averaging-calculator.tsx` and `features/base64-encoder-decoder.tsx`. Feature pages are deferred (DSG) through their `config` export and linked in `FeaturedPage.tsx`.
 
 Templates receive context from gatsby-node (skip, limit, tag, kebabTag, slug) and use page-level GraphQL queries. Components use `useStaticQuery` for component-level data. SEO tags are rendered through the Gatsby Head API with `Seo.tsx` / `SeoPost.tsx`.
 
@@ -90,7 +90,7 @@ Templates receive context from gatsby-node (skip, limit, tag, kebabTag, slug) an
 
 **TopTrendingFetcher.tsx** is different: it fetches `/api/trending` in the browser, once per full page load. Client-side navigation reuses the result; a failed request is retried on the next page.
 
-Other utilities: `GatsbyanUtils.tsx` (constants, `kebabCase`, tech tags), `PagingUtils.tsx`, `DateUtils.tsx`, `Photo.tsx` (art-directed bio image), `Algolia.tsx` (index queries), `ValueAveragingStockCalculator.tsx` and `VcaUtils.tsx` (calculator logic and rupiah formatting).
+Other utilities: `GatsbyanUtils.tsx` (constants, `kebabCase`, tech tags), `PagingUtils.tsx`, `DateUtils.tsx`, `Photo.tsx` (art-directed bio image), `Algolia.tsx` (index queries), `ValueAveragingStockCalculator.tsx`, `VcaUtils.tsx` (calculator logic and rupiah formatting), `Base64.ts` (text and file conversion, accepts data URLs and URL-safe Base64) and `DownloadUtils.ts` (saves a blob from the browser).
 
 ### Analytics Integration
 

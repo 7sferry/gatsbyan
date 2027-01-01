@@ -79,12 +79,13 @@ describe("sidebar", () => {
   });
 
   describe("FeaturedPage", () => {
-    test("links featured posts and the value averaging calculator", () => {
+    test("links featured posts and the feature pages", () => {
       render(<FeaturedPage />);
 
       expect(linksIn(section("Featured Post"))).toEqual([
         ["Post B", "/blog/b"],
         ["Value Averaging Calculator", "/features/value-averaging-calculator"],
+        ["Base64 Encoder Decoder", "/features/base64-encoder-decoder"],
       ]);
     });
   });
