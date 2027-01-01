@@ -558,3 +558,7 @@ export interface AnalyticsEvent {
   readonly language?: string;
   readonly screen?: string;
 }
+
+export type Base64Mode = "encode" | "decode";
+
+export type Base64Source = "text" | "file";

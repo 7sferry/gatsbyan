@@ -11,6 +11,10 @@ import { HeadProps } from "gatsby";
 import ArchivePage, { Head as ArchiveHead } from "./archive.tsx";
 import robot from "./robot404.tsx";
 import NotFoundPage, { Head as NotFoundHead } from "../pages/404.tsx";
+import Base64EncoderDecoder, {
+  config as base64Config,
+  Head as Base64Head,
+} from "../pages/features/base64-encoder-decoder.tsx";
 import ValueAveragingCalculator, {
   config,
   Head as ValueAveragingHead,
@@ -25,6 +29,7 @@ describe("pages", () => {
     mockStaticQueries({
       SiteMetadata: { site: { siteMetadata } },
       BlogPageSlug: { site: { siteMetadata: { repo: siteMetadata.repo } } },
+      Base64PageSite: { site: { siteMetadata: { repo: siteMetadata.repo } } },
       anonymous: { site: { siteMetadata } },
     });
   });
@@ -99,6 +104,31 @@ describe("pages", () => {
       expect(head.meta("description")).toBe(
         "Monthly Value Averaging Calculator. Kalkulator untuk menghitung Value Averaging secara bulanan"
       );
+    });
+  });
+
+  describe("base64 encoder decoder", () => {
+    test("shows the converter with comments", () => {
+      const { container } = render(<Base64EncoderDecoder />);
+
+      expect(container.querySelector(".title")!.textContent).toBe("Base64 Encoder Decoder");
+      expect(screen.getByRole("radio", { name: "Encode" })).toBeTruthy();
+      expect(container.querySelector("[data-slice=Comment]")!.getAttribute("data-props")).toBe(
+        JSON.stringify({ repo: siteMetadata.repo })
+      );
+    });
+
+    test("is deferred", async () => {
+      const getConfig = await base64Config();
+
+      expect(getConfig()).toEqual({ defer: true });
+    });
+
+    test("describes the converter in the head", () => {
+      const head = renderHead(<Base64Head {...location("/features/base64-encoder-decoder")} />);
+
+      expect(head.title).toBe("Base64 Encoder Decoder");
+      expect(head.meta("description")).toContain("Base64 Encoder dan Decoder online");
     });
   });
 });

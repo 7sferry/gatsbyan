@@ -29,6 +29,11 @@ const FeaturedPage = () => {
               <small className="title">{"Value Averaging Calculator"}</small>
             </Link>
           </li>
+          <li>
+            <Link className="text-link" to={"/features/base64-encoder-decoder"}>
+              <small className="title">{"Base64 Encoder Decoder"}</small>
+            </Link>
+          </li>
         </ul>
       </div>
     )
