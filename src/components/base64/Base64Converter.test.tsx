@@ -8,11 +8,17 @@ import React from "react";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { UserEvent } from "@testing-library/user-event";
 import { setupUser } from "../../test/user.ts";
+import { convertTextWithPassword } from "../../utils/Base64.ts";
 import { Base64Converter } from "./Base64Converter.tsx";
 
 const choose = (user: UserEvent, name: string) => user.click(screen.getByRole("radio", { name }));
 
 const typeText = (value: string) => fireEvent.change(document.querySelector("#base64Text")!, { target: { value } });
+
+const typePassword = (value: string) =>
+  fireEvent.change(document.querySelector("#base64Password")!, { target: { value } });
+
+const WRONG_PASSWORD = "Password salah, atau datanya rusak atau tidak dienkripsi.";
 
 const result = () => document.querySelector("output")?.textContent;
 
@@ -71,6 +77,74 @@ describe("Base64Converter", () => {
     });
   });
 
+  describe("password field", () => {
+    const passwordInput = () => document.querySelector<HTMLInputElement>("#base64Password")!;
+
+    test("hides the password by default", () => {
+      expect(passwordInput().type).toBe("password");
+    });
+
+    test("shows and hides the password without changing it", async () => {
+      typePassword("rahasia");
+
+      await user.click(screen.getByRole("button", { name: "Tampilkan password" }));
+      expect(passwordInput().type).toBe("text");
+      expect(passwordInput().value).toBe("rahasia");
+
+      await user.click(screen.getByRole("button", { name: "Sembunyikan password" }));
+      expect(passwordInput().type).toBe("password");
+      expect(passwordInput().value).toBe("rahasia");
+    });
+  });
+
+  describe("text with a password", () => {
+    test("encrypts the text before encoding", async () => {
+      typePassword("rahasia");
+      typeText("Hello, World!");
+
+      await waitFor(() => expect(result()).toBeTruthy(), { timeout: 5000 });
+      expect(await convertTextWithPassword(result()!, "decode", "rahasia")).toBe("Hello, World!");
+    });
+
+    test("decrypts the text after decoding", async () => {
+      const base64 = await convertTextWithPassword("Hello, World!", "encode", "rahasia");
+      await choose(user, "Decode");
+      typePassword("rahasia");
+      typeText(base64);
+
+      await waitFor(() => expect(result()).toBe("Hello, World!"), { timeout: 5000 });
+    });
+
+    test("shows an error for a wrong password", async () => {
+      const base64 = await convertTextWithPassword("Hello, World!", "encode", "rahasia");
+      await choose(user, "Decode");
+      typePassword("salah");
+      typeText(base64);
+
+      await waitFor(() => expect(alertText()).toBe(WRONG_PASSWORD), { timeout: 5000 });
+      expect(result()).toBeUndefined();
+    });
+
+    test("hides the result of an earlier password", async () => {
+      typePassword("rahasia");
+      typeText("Hello, World!");
+      await waitFor(() => expect(result()).toBeTruthy(), { timeout: 5000 });
+
+      typePassword("rahasia 2");
+
+      expect(result()).toBeUndefined();
+      expect(document.querySelector("[role=status]")?.textContent).toBe("Memproses...");
+    });
+
+    test("goes back to plain base64 once the password is cleared", () => {
+      typePassword("rahasia");
+      typeText("a");
+      typePassword("");
+
+      expect(result()).toBe("YQ==");
+    });
+  });
+
   describe("file", () => {
     let createObjectURL: Mock<typeof URL.createObjectURL>;
     let click: Mock<() => void>;
@@ -113,6 +187,29 @@ describe("Base64Converter", () => {
       await waitFor(() => expect(downloads.length).toBe(1));
       expect(downloads[0].name).toBe("hello.md");
       expect(await downloads[0].blob.text()).toBe("Hello, World!");
+    });
+
+    test("downloads the file encrypted with the password", async () => {
+      typePassword("rahasia");
+      await user.upload(fileInput(), new File(["Hello, World!"], "hello.txt"));
+      await user.click(downloadButton());
+
+      await waitFor(() => expect(downloads.length).toBe(1), { timeout: 5000 });
+      expect(await convertTextWithPassword(await downloads[0].blob.text(), "decode", "rahasia")).toBe("Hello, World!");
+    });
+
+    test("shows an error until the wrong password is changed", async () => {
+      const base64 = await convertTextWithPassword("Hello, World!", "encode", "rahasia");
+      await choose(user, "Decode");
+      typePassword("salah");
+      await user.upload(fileInput(), new File([base64], "hello.txt"));
+      await user.click(downloadButton());
+
+      await waitFor(() => expect(alertText()).toBe(WRONG_PASSWORD), { timeout: 5000 });
+      expect(downloads.length).toBe(0);
+      typePassword("rahasia");
+
+      expect(alertText()).toBeUndefined();
     });
 
     test("shows an error instead of downloading invalid base64", async () => {

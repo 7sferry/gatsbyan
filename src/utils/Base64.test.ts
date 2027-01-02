@@ -4,7 +4,14 @@
  ************************/
 
 import { describe, expect, test } from "bun:test";
-import { convertFile, convertText, decodeBytes, encodeBytes, getDefaultFileName } from "./Base64.ts";
+import {
+  convertFile,
+  convertText,
+  convertTextWithPassword,
+  decodeBytes,
+  encodeBytes,
+  getDefaultFileName,
+} from "./Base64.ts";
 
 describe("convertText", () => {
   test.each([
@@ -37,6 +44,15 @@ describe("convertText", () => {
   });
 });
 
+describe("convertTextWithPassword", () => {
+  test("decodes an encrypted text with its password", async () => {
+    const base64 = await convertTextWithPassword("halo 👋", "encode", "rahasia");
+
+    expect(decodeBytes(base64).length).toBe(16 + 12 + 9 + 16);
+    expect(await convertTextWithPassword(base64, "decode", "rahasia")).toBe("halo 👋");
+  });
+});
+
 describe("encodeBytes", () => {
   test("matches the native encoder for data longer than one chunk", () => {
     const bytes = Uint8Array.from({ length: 100_000 }, (_value, i) => (i * 7) % 256);
@@ -60,6 +76,14 @@ describe("convertFile", () => {
     const blob = await convertFile(new File(["AP+ACg0=\n"], "photo.png.txt"), "decode");
 
     expect(Array.from(new Uint8Array(await blob.arrayBuffer()))).toEqual(Array.from(bytes));
+  });
+
+  test("restores an encrypted file with its password", async () => {
+    const encrypted = await convertFile(new File([bytes], "photo.png"), "encode", "rahasia");
+    const decrypted = await convertFile(new File([encrypted], "photo.png.txt"), "decode", "rahasia");
+
+    expect((await encrypted.text()) === "AP+ACg0=").toBe(false);
+    expect(Array.from(new Uint8Array(await decrypted.arrayBuffer()))).toEqual(Array.from(bytes));
   });
 
   test("rejects a file without valid base64", async () => {
