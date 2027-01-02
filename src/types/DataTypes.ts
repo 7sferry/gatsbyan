@@ -562,3 +562,8 @@ export interface AnalyticsEvent {
 export type Base64Mode = "encode" | "decode";
 
 export type Base64Source = "text" | "file";
+
+export interface Base64Options {
+  readonly mode: Base64Mode;
+  readonly password: string;
+}

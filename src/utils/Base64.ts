@@ -4,6 +4,7 @@
  ************************/
 
 import { Base64Mode } from "../types/DataTypes.ts";
+import { decryptBytes, encryptBytes } from "./Encryption.ts";
 
 const CHUNK_SIZE = 3 * 8192;
 const DATA_URL_PREFIX = /^data:[^,]*;base64,/i;
@@ -37,10 +38,7 @@ export const decodeBytes = (base64: string) => {
   return bytes;
 };
 
-export const encodeText = (text: string) => encodeBytes(new TextEncoder().encode(text));
-
-export const decodeText = (base64: string) => {
-  const bytes = decodeBytes(base64);
+const readText = (bytes: Uint8Array) => {
   try {
     return new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   } catch {
@@ -49,12 +47,21 @@ export const decodeText = (base64: string) => {
 };
 
 export const convertText = (text: string, mode: Base64Mode) =>
-  mode === "encode" ? encodeText(text) : decodeText(text);
+  mode === "encode" ? encodeBytes(new TextEncoder().encode(text)) : readText(decodeBytes(text));
 
-export const convertFile = async (file: File, mode: Base64Mode) =>
+export const convertTextWithPassword = async (text: string, mode: Base64Mode, password: string) =>
   mode === "encode"
-    ? new Blob([encodeBytes(new Uint8Array(await file.arrayBuffer()))], { type: "text/plain" })
-    : new Blob([decodeBytes(await file.text())], { type: "application/octet-stream" });
+    ? encodeBytes(await encryptBytes(new TextEncoder().encode(text), password))
+    : readText(await decryptBytes(decodeBytes(text), password));
+
+export const convertFile = async (file: File, mode: Base64Mode, password = "") => {
+  if (mode === "encode") {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    return new Blob([encodeBytes(password ? await encryptBytes(bytes, password) : bytes)], { type: "text/plain" });
+  }
+  const bytes = decodeBytes(await file.text());
+  return new Blob([password ? await decryptBytes(bytes, password) : bytes], { type: "application/octet-stream" });
+};
 
 export const getDefaultFileName = (fileName: string, mode: Base64Mode) => {
   if (mode === "encode") {
