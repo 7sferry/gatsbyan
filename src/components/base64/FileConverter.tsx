@@ -4,16 +4,15 @@
  ************************/
 
 import React from "react";
-import { Base64Mode } from "../../types/DataTypes.ts";
+import { Base64Options } from "../../types/DataTypes.ts";
 import { convertFile, getDefaultFileName } from "../../utils/Base64.ts";
 import { downloadBlob } from "../../utils/DownloadUtils.ts";
 
-interface ConversionFailure {
-  readonly mode: Base64Mode;
+interface ConversionFailure extends Base64Options {
   readonly message: string;
 }
 
-export function FileConverter({ mode }: { readonly mode: Base64Mode }) {
+export function FileConverter({ mode, password }: Base64Options) {
   const [file, setFile] = React.useState<File>();
   const [fileName, setFileName] = React.useState("");
   const [converting, setConverting] = React.useState(false);
@@ -34,9 +33,9 @@ export function FileConverter({ mode }: { readonly mode: Base64Mode }) {
     setConverting(true);
     setFailure(undefined);
     try {
-      downloadBlob(await convertFile(file, mode), fileName.trim() || defaultFileName);
+      downloadBlob(await convertFile(file, mode, password), fileName.trim() || defaultFileName);
     } catch (error) {
-      setFailure({ mode, message: (error as Error).message });
+      setFailure({ mode, password, message: (error as Error).message });
     } finally {
       setConverting(false);
     }
@@ -59,14 +58,14 @@ export function FileConverter({ mode }: { readonly mode: Base64Mode }) {
           onChange={(e) => setFileName(e.target.value)}
         />
       </div>
-      {failure?.mode === mode && (
+      {failure?.mode === mode && failure.password === password && (
         <p className="b64-error" role="alert">
           {failure.message}
         </p>
       )}
       <div className="vca-buttons">
         <button className="vca-btn vca-btn-calculate" type="submit" disabled={!file || converting}>
-          Download
+          {converting ? "Memproses..." : "Download"}
         </button>
       </div>
     </form>

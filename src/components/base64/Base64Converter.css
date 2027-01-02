@@ -52,6 +52,45 @@
     border-radius: 8px;
 }
 
+.b64-password {
+    position: relative;
+}
+
+.vca-field .b64-password input {
+    padding-right: 3rem;
+}
+
+.b64-password input::-ms-reveal {
+    display: none;
+}
+
+.b64-password button {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 3rem;
+    padding: 0;
+    font-size: 1.25rem;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: #9e9689;
+    cursor: pointer;
+}
+
+.b64-password button:hover {
+    color: #dfdfdf;
+}
+
+.b64-password button:focus-visible {
+    outline: 2px solid #b0aaff;
+    outline-offset: -2px;
+}
+
 .b64-text {
     width: 100%;
     padding: 0.75rem 1rem;

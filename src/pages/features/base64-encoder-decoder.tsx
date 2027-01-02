@@ -31,8 +31,8 @@ const Base64EncoderDecoder = () => {
   return (
     <CustomPageContainer site={site.siteMetadata} customPost={pageContext}>
       <p>
-        Encode dan decode Base64 untuk teks maupun file. Semua proses berjalan di browser, jadi teks dan file kamu tidak
-        pernah dikirim ke server.
+        Encode dan decode Base64 untuk teks maupun file. Semua proses berjalan di browser, jadi teks dan file tidak akan
+        dikirim ke server. Isi password kalau hasilnya perlu dienkripsi.
       </p>
       <Base64Converter />
     </CustomPageContainer>

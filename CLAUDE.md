@@ -90,7 +90,13 @@ Templates receive context from gatsby-node (skip, limit, tag, kebabTag, slug) an
 
 **TopTrendingFetcher.tsx** is different: it fetches `/api/trending` in the browser, once per full page load. Client-side navigation reuses the result; a failed request is retried on the next page.
 
-Other utilities: `GatsbyanUtils.tsx` (constants, `kebabCase`, tech tags), `PagingUtils.tsx`, `DateUtils.tsx`, `Photo.tsx` (art-directed bio image), `Algolia.tsx` (index queries), `ValueAveragingStockCalculator.tsx`, `VcaUtils.tsx` (calculator logic and rupiah formatting), `Base64.ts` (text and file conversion, accepts data URLs and URL-safe Base64) and `DownloadUtils.ts` (saves a blob from the browser).
+Other utilities: `GatsbyanUtils.tsx` (constants, `kebabCase`, tech tags), `PagingUtils.tsx`, `DateUtils.tsx`, `Photo.tsx` (art-directed bio image), `Algolia.tsx` (index queries), `ValueAveragingStockCalculator.tsx`, `VcaUtils.tsx` (calculator logic and rupiah formatting), `Base64.ts` (text and file conversion, accepts data URLs and URL-safe Base64), `Encryption.ts` (password encryption for the Base64 page, see below) and `DownloadUtils.ts` (saves a blob from the browser).
+
+### Base64 Encryption
+
+With a password, `/features/base64-encoder-decoder` encrypts before encoding and decrypts after decoding, using Web Crypto in the browser. The Base64 holds `salt (16 bytes) | nonce (12 bytes) | AES-256-GCM ciphertext | tag (16 bytes)`. The key comes from PBKDF2-SHA-256 with 600,000 iterations, and salt and nonce are random for every encryption. The layout has no version marker, so changing any of these values makes existing encrypted data unreadable.
+
+Web Crypto needs a secure context: HTTPS or `localhost`. On a LAN address such as `http://192.168.x.x:8000` the page shows an error when a password is set. Text with a password is converted 300 ms after the last change, because deriving the key is slow on purpose, and a result is only shown while it matches the current input.
 
 ### Analytics Integration
 
